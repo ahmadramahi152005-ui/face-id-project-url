@@ -1,0 +1,10 @@
+services:
+  - type: web
+    name: face-id-project
+    runtime: python
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn recognition.server:app
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.10.14

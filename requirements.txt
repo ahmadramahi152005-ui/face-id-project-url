@@ -1,0 +1,6 @@
+Flask
+face-recognition
+numpy
+opencv-python-headless
+gunicorn
+
