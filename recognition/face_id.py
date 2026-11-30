@@ -22,11 +22,14 @@ def load_known_faces():
         return known_encodings, known_names
 
     valid_exts = {".jpg", ".jpeg", ".png", ".webp"}
+    image_paths = [
+        image_path
+        for image_path in sorted(KNOWN_FACES_DIR.iterdir())
+        if image_path.suffix.lower() in valid_exts
+    ]
+    face_stems = {image_path.stem for image_path in image_paths}
 
-    for image_path in sorted(KNOWN_FACES_DIR.iterdir()):
-        if image_path.suffix.lower() not in valid_exts:
-            continue
-
+    for image_path in image_paths:
         image = face_recognition.load_image_file(str(image_path))
         encodings = face_recognition.face_encodings(image)
 
@@ -34,10 +37,14 @@ def load_known_faces():
             print(f"No face found in {image_path.name}")
             continue
 
-        known_encodings.append(encodings[0])
-        known_names.append(image_path.stem)
+        name = image_path.stem.rstrip("0123456789").rstrip()
+        if name not in face_stems:
+            name = image_path.stem
 
-        print(f"Loaded face: {image_path.stem}")
+        known_encodings.append(encodings[0])
+        known_names.append(name)
+
+        print(f"Loaded face: {name}")
 
     return known_encodings, known_names
 

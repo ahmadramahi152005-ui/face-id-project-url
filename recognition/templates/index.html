@@ -156,13 +156,15 @@
           method: "POST",
           body: formData,
         });
-        const data = await response.json();
+        const data = await response.json().catch(() => ({}));
         if (!response.ok) throw new Error(data.error || "تعذّر تحليل الصورة.");
 
         showResults(data.faces || []);
         status.textContent = "التعرّف يعمل.";
       } catch (error) {
-        status.textContent = error.message || "تعذّر الاتصال بخدمة التعرّف.";
+        status.textContent = error instanceof TypeError
+          ? "تعذّر الاتصال بخادم التعرّف. شغّل Flask وافتح http://localhost:5000؛ صفحة GitHub وحدها لا تشغّل الخادم."
+          : error.message || "تعذّر الاتصال بخدمة التعرّف.";
       } finally {
         if (!stopped) setTimeout(recognizeFrames, 1000);
       }
